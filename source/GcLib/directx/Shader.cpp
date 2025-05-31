@@ -607,7 +607,7 @@ shared_ptr<Shader> ShaderManager::CreateUnmanagedFromEffect(ID3DXEffect* effect)
 }
 
 shared_ptr<Shader> ShaderManager::CreateFromFileInLoadThread(const std::wstring& path) {
-	return false;
+	return nullptr;
 }
 void ShaderManager::CallFromLoadThread(shared_ptr<gstd::FileManager::LoadThreadEvent> event) {
 }
@@ -629,7 +629,7 @@ HRESULT __stdcall ShaderIncludeCallback::Open(D3DXINCLUDE_TYPE type, LPCSTR pFil
 	std::wstring sPath = StringUtility::ConvertMultiToWide(pFileName);
 	sPath = PathProperty::ReplaceYenToSlash(sPath);
 
-	if (!sPath._Starts_with(L"./"))
+	if (!sPath.starts_with(L"./"))
 		sPath = L"./" + sPath;
 
 	if (type == D3DXINC_LOCAL) {

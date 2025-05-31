@@ -47,7 +47,7 @@ namespace gstd {
 		type_data* int_array_type;
 		type_data* float_array_type;
 
-		inline static type_data* deref_itr(std::set<type_data>::iterator& itr) {
+		inline static type_data* deref_itr(const std::set<type_data>::iterator& itr) {
 			return const_cast<type_data*>(&*itr);
 		}
 	};
@@ -194,7 +194,7 @@ namespace gstd {
 
 		bool has_event(const std::string& event_name, std::map<std::string, script_block*>::iterator& res);
 		int get_current_line();
-		int get_current_thread_addr() { return (int)current_thread_index._Ptr; }
+		int get_current_thread_addr() { return (int)&*current_thread_index; }
 
 		size_t get_thread_count() { return threads.size(); }
 	private:

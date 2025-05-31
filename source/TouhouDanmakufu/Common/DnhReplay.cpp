@@ -270,7 +270,7 @@ void ReplayInformation::StageData::ReadRecord(gstd::RecordBuffer& record) {
 	{
 		gstd::RecordBuffer recComMap = *record.GetRecordAsRecordBuffer("mapCommonData");
 		for (auto& iCommonData : recComMap.GetKeyList()) {
-			auto& record = *recComMap.GetRecordAsRecordBuffer(iCommonData);
+			const auto& record = *recComMap.GetRecordAsRecordBuffer(iCommonData);
 			mapCommonData_[iCommonData] = MOVE(record);
 		}
 	}

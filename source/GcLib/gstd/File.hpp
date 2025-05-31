@@ -180,7 +180,7 @@ namespace gstd {
 
 		bool SetFilePointerBegin(AccessType type = READ) { return this->Seek(0, std::ios::beg, type); }
 		bool SetFilePointerEnd(AccessType type = READ) { return this->Seek(0, std::ios::end, type); }
-		bool Seek(size_t offset, DWORD way, AccessType type = READ);
+ 		bool Seek(size_t offset, std::ios::seekdir way, AccessType type = READ);
 		size_t GetFilePointer(AccessType type = READ);
 
 		_NODISCARD std::vector<char> ReadToCharVec();

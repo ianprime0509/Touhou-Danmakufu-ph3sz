@@ -54,7 +54,7 @@ StgIntersectionManager::StgIntersectionManager() {
 				objIntersectionVisualizerCircle_->SetPrimitiveType(D3DPT_TRIANGLESTRIP);
 				objIntersectionVisualizerCircle_->SetShader(shaderVisualizerCircle_);
 
-				uint16_t numEdge = 48ui16;
+				uint16_t numEdge = 48;
 				objIntersectionVisualizerCircle_->SetVertexCount(numEdge + 1U);
 				{
 					std::vector<uint16_t> index;
@@ -115,7 +115,7 @@ void StgIntersectionManager::Work() {
 	size_t totalTarget = 0;
 
 	for (auto& space : listSpace_) {
-		auto& listCheck = space->CreateIntersectionCheckList();
+		const auto& listCheck = space->CreateIntersectionCheckList();
 
 		for (auto& targetPair : listCheck) {
 			auto& [targetA, targetB] = targetPair;
@@ -124,8 +124,8 @@ void StgIntersectionManager::Work() {
 				continue;
 
 			if (IsIntersected(targetA, targetB)) {
-				auto& ptrA = targetA->GetObject();
-				auto& ptrB = targetB->GetObject();
+				const auto& ptrA = targetA->GetObject();
+				const auto& ptrB = targetB->GetObject();
 
 				if (ptrA) {
 					ptrA->Intersect(targetA, targetB);
