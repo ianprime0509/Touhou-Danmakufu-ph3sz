@@ -293,3 +293,6 @@ __pycache__/
 .zig-cache/
 zig-out/
 zig-pkg/
+
+# Wine
+/wineprefix/
