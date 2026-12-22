@@ -267,8 +267,6 @@ int64_t ScriptManager::LoadScriptInThread(const std::wstring& path, shared_ptr<M
 	{
 		Lock lock(lock_);
 
-		script->SetPath(path);
-
 		res = script->GetScriptID();
 		mapScriptLoad_[res] = script;
 

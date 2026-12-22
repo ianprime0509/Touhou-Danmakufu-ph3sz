@@ -260,7 +260,6 @@ pub fn build(b: *std.Build) void {
         "-Wno-switch",
         "-Wno-switch-enum",
         "-Wno-unknown-pragmas",
-        "-Wno-uninitialized",
         "-Wno-unused",
         "-Wno-unused-parameter",
         "-Wno-writable-strings",
