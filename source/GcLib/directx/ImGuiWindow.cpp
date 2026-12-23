@@ -154,15 +154,15 @@ ImGuiBaseWindow::ImGuiBaseWindow() {
 	bRendering_ = false;
 }
 ImGuiBaseWindow::~ImGuiBaseWindow() {
-	ImGui_ImplDX9_Shutdown();
-	ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
-
-	dxGraphics_->Release();
+	ReleaseGraphics();
 	::UnregisterClassW(winClassName_.c_str(), ::GetModuleHandleW(nullptr));
 }
 
-bool ImGuiBaseWindow::InitializeWindow(const std::wstring& className) {
+bool ImGuiBaseWindow::InitializeDevice() {
+	if (!dxGraphics_) return false;
+	return dxGraphics_->Initialize(hWnd_);
+}
+bool ImGuiBaseWindow::InitializeWindow(const std::wstring& className, bool bCreateDevice) {
 	winClassName_ = className;
 
 	HINSTANCE hInst = ::GetModuleHandleW(nullptr);
@@ -181,15 +181,16 @@ bool ImGuiBaseWindow::InitializeWindow(const std::wstring& className) {
 			0, 0, 0, 0, nullptr, nullptr, hInst, nullptr);
 	}
 
+	this->Attach(hWnd_);
+
 	if (dxGraphics_) {
-		if (!dxGraphics_->Initialize(hWnd_))
+		if (bCreateDevice && !InitializeDevice())
 			return false;
 
 		SetBounds(0, 0, dxGraphics_->GetWidth(), dxGraphics_->GetHeight());
 	}
 
-	this->Attach(hWnd_);
-	::ShowWindow(hWnd_, SW_SHOWDEFAULT);
+	::ShowWindow(hWnd_, bCreateDevice ? SW_SHOWDEFAULT : SW_HIDE);
 
 	bRun_ = true;
 
@@ -215,6 +216,21 @@ bool ImGuiBaseWindow::InitializeImGui() {
 	bImGuiInitialized_ = true;
 	return true;
 }
+void ImGuiBaseWindow::ReleaseGraphics() {
+	if (bImGuiInitialized_) {
+		bImGuiInitialized_ = false;
+
+		ImGui_ImplDX9_Shutdown();
+		ImGui_ImplWin32_Shutdown();
+		ImGui::DestroyContext();
+
+		pIo_ = nullptr;
+		mapFont_.clear();
+	}
+
+	if (dxGraphics_)
+		dxGraphics_->Release();
+}
 
 void ImGuiBaseWindow::_AddUserFont(const ImGuiAddFont& font) {
 	userFontData_.push_back(font);
@@ -230,12 +246,12 @@ void ImGuiBaseWindow::_InitializeSystemFonts() {
 }
 
 void ImGuiBaseWindow::_ResetDevice() {
-	{
-		//Lock lock(lock_);
+	if (!bImGuiInitialized_) return;
 
-		_ResetFont();
-		dxGraphics_->ResetDevice();
-	}
+	//Lock lock(lock_);
+
+	_ResetFont();
+	dxGraphics_->ResetDevice();
 }
 void ImGuiBaseWindow::_ResetFont() {
 	_InitializeSystemFonts();
@@ -276,7 +292,7 @@ void ImGuiBaseWindow::_Resize(float scale) {
 	::MoveWindow(hWnd_, rc.left, rc.left, wd, ht, true);
 	MoveWindowCenter();
 
-	if (dxGraphics_) {
+	if (dxGraphics_ && bImGuiInitialized_) {
 		dxGraphics_->SetSize(wd, ht);
 		_ResetDevice();
 	}
@@ -297,7 +313,7 @@ void ImGuiBaseWindow::_Close() {
 }
 
 void ImGuiBaseWindow::_Update() {
-	if (!bInitialized_ || bRendering_) return;
+	if (!bInitialized_ || bRendering_ || !bImGuiInitialized_) return;
 
 	bRendering_ = true;
 
@@ -333,8 +349,11 @@ bool ImGuiBaseWindow::Loop() {
 			return false;
 	}
 
-	if (dxGraphics_) {
+	if (dxGraphics_ && bImGuiInitialized_ && ::IsWindowVisible(hWnd_)) {
 		_Update();
+	}
+	else {
+		::Sleep(10);
 	}
 
 	return bRun_;
@@ -342,7 +361,7 @@ bool ImGuiBaseWindow::Loop() {
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT ImGuiBaseWindow::_WindowProcedure(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
+	if (bImGuiInitialized_ && ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;
 	
 	if (_SubWindowProcedure(hWnd, uMsg, wParam, lParam))
@@ -367,13 +386,16 @@ LRESULT ImGuiBaseWindow::_WindowProcedure(HWND hWnd, UINT uMsg, WPARAM wParam, L
 	case WM_SIZE:
 	{
 		if (dxGraphics_) {
-			if (dxGraphics_->GetDevice() != nullptr && wParam != SIZE_MINIMIZED) {
+			if (wParam != SIZE_MINIMIZED)
 				dxGraphics_->SetSize(LOWORD(lParam), HIWORD(lParam));
-				_ResetDevice();
-			}
 
-			// Immediately re-render after resizing action
-			_Update();
+			if (bImGuiInitialized_) {
+				if (dxGraphics_->GetDevice() != nullptr && wParam != SIZE_MINIMIZED)
+					_ResetDevice();
+
+				// Immediately re-render after resizing action
+				_Update();
+			}
 		}
 		return 0;
 	}

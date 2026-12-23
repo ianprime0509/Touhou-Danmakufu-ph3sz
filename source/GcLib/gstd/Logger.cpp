@@ -27,14 +27,8 @@ bool Logger::Initialize(bool bEnable) {
 	dxGraphics_->SetSize(560, 600);
 #endif
 
-	if (!InitializeWindow(L"WC_LogWindow"))
+	if (!InitializeWindow(L"WC_LogWindow", false))
 		return false;
-
-#if ENABLE_RENDER
-	if (!InitializeImGui())
-		return false;
-
-	_SetImguiStyle(1);
 
 	SetWindowTextW(hWnd_, L"LogWindow");
 	MoveWindowCenter();
@@ -42,6 +36,7 @@ bool Logger::Initialize(bool bEnable) {
 	SetWindowVisible(bEnable);
 	bWindowActive_ = bEnable;
 
+#if ENABLE_RENDER
 	{
 		for (auto size : { 8, 10, 14, 20, 24 }) {
 			auto key = STR_FMT("Arial%d", size);
@@ -85,11 +80,26 @@ bool Logger::Initialize(bool bEnable) {
 			}));
 		}
 
-		_ResetFont();
 	}
 #endif
 
 	bInitialized_ = true;
+
+	if (bEnable)
+		EnsureGraphics();
+
+	return true;
+}
+
+bool Logger::EnsureGraphics() {
+#if ENABLE_RENDER
+	if (bImGuiInitialized_) return true;
+	if (!InitializeDevice()) return false;
+	if (!InitializeImGui()) return false;
+
+	_SetImguiStyle(1);
+	_ResetFont();
+#endif
 	return true;
 }
 

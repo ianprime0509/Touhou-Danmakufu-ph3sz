@@ -106,8 +106,11 @@ namespace directx::imgui {
 		ImGuiBaseWindow();
 		virtual ~ImGuiBaseWindow();
 
-		bool InitializeWindow(const std::wstring& className);
+		bool InitializeWindow(const std::wstring& className, bool bCreateDevice = true);
+		bool InitializeDevice();
 		bool InitializeImGui();
+		void ReleaseGraphics();
+		bool IsGraphicsInitialized() const { return bImGuiInitialized_; }
 		virtual bool Initialize() = 0;
 
 		bool Loop();

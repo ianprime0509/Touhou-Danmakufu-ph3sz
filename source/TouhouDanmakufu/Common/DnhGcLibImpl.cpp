@@ -109,6 +109,14 @@ void ELogger::_Run() {
 	Logger::Initialize(bWindow_);
 
 	while (bRun_) {
+		if (::IsWindowVisible(GetWindowHandle())) {
+			if (!EnsureGraphics())
+				SetWindowVisible(false);
+		}
+		else if (IsGraphicsInitialized()) {
+			ReleaseGraphics();
+		}
+
 		if (listLogger_.size() > 0) {
 			uint64_t currentTime = SystemUtility::GetCpuTime2();
 			uint64_t timeDelta = currentTime - time_;

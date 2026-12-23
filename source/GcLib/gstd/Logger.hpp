@@ -61,6 +61,7 @@ namespace gstd {
 
 		virtual bool Initialize();
 		bool Initialize(bool bEnable = true);
+		bool EnsureGraphics();
 
 		void AddLogger(unique_ptr<ILogger>&& logger) { listLogger_.push_back(MOVE(logger)); }
 		template<class T> T* GetLogger(const std::string& name);
