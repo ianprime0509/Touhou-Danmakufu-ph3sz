@@ -239,7 +239,7 @@ namespace directx {
 	private:
 		D3DXVECTOR2 pos;
 	public:
-		DxPoint() {};
+		DxPoint() { pos = D3DXVECTOR2(0, 0); };
 		DxPoint(float x, float y) { pos = D3DXVECTOR2(x, y); }
 		
 		float GetX() const { return pos.x; }
